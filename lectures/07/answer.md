@@ -4,33 +4,89 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
-```text
+```
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："E27CCTJC8BB15L"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
-```text
-
+```
+2026-12-06T04:56:48.754000+00:00 2026/12/06/[$LATEST]3e42d443f16445d8b897fd5c497dd4bb Using model: us.amazon.nova-lite-v1:0
+2026-12-06T04:56:50.393000+00:00 2026/12/06/[$LATEST]3e42d443f16445d8b897fd5c497dd4bb Bedrock response: {"output": {"message": {"content": [{"text": "体の左右のバランスや機能に不安がある場合、相談する専門家によって適切なアドバイスや治療を受けることができます。以下の専門家に相談することをおすすめします：\n\n1. **整形外科医**: 体の構造や機能に問題がある場合、整形外科医が適切な診断と治療を提案できます。\n\n2. **理学療法士**: 体のバランスや機能を改善するためのエクササイズやリハビリテーションを提供できます。\n\n3. **整骨院・接骨院**: 筋肉や関節の不調を整えるための施術を提供します。\n\n4. **スポーツ医学専門家**: スポーツや運動に関連する体の不調の改善をサポートできます。\n\n5. **カイロプラクター**: 背骨や体の構造の調整を行う専門家で、体のバランスに影響を与える可能性があります。\n\n6. **神経内科医**: 神経系の問題が体の左右のバランスに影響している可能性がある場合に相談します。\n\nまずは、一般的な医療機関やクリニックで相談することをおすすめします。症状や不安の具体的な内容を伝えることで、適切な専門家への紹介を受けられるでしょう。また、健康保険の適用範囲や予約の方法など、相談する前に確認しておくと良いでしょう。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 515, "outputTokens": 292, "totalTokens": 807, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T04:56:50.395000+00:00 2026/12/06/[$LATEST]3e42d443f16445d8b897fd5c497dd4bb REPORT RequestId: e33194e0-be4f-4561-9118-c6a2204b1b61    Duration: 1645.74 ms    Billed Duration: 1646 ms        Memory Size: 128 MB    Max Memory Used: 92 MB
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：手順通り問題なく進めたが、講義中でもあったように、コマンド実行中の待ち時間に、画面上に何らかの動きがあるとユーザ側も不安を感じにくいことがわかった。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
+  * デプロイ完了後のAWSコンソールでの状況確認
+  * コンソールのCloudWatch Logsでログを確認
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  1. URLが発行され、認証が機能するすることを確認んした。
+  2. 質問を送り回答があった。Enterキーをおすと漢字変換の確定を意図してても送信として実行されるので、不便だった。
+  3. CloudWatch Logsコンソールを開いて確認できた。
+  3. 月額試算: 1.64k USD/month
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+  * 一度github codespaceを終了したため、チャットボットにアクセスできなくなった。AIツールに相談し、npmで再度ビルドしてURLを再表示してアクセスできるようになった。Codespace上（ローカル）に立てたリソースは消えたが、クラウド環境に建てたリソースはそのまま残っていることが確認できた。
+  * CloudWatch Logsの機能で用意されたAIツールを用いて、これまでの利用状況を踏まえてひと月あたりのコストを試算するクエリを作成した。
+- 気づき・疑問：AWSのマネージメントサービスは多岐にわたっていて、それぞれコンソールでも色々なことが確認できるが、慣れていないとどの画面で何が表示されているのか判別するのが難しい。また、コスト的、セキュリティ的に危険な設定などもあるので、きちんと理解したうえで利用する必要があるが、これも判断が難しいと感じた。
 
 ### 実装 の記録
 
